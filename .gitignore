@@ -1,0 +1,8 @@
+# Секреты окружения — не коммитить (HERMES, 2026-12-10)
+env/*.env
+env/*.env.save
+*.env
+*.env.local
+*.env.save
+!*.env.example
+!.env.example
