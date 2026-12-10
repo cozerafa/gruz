@@ -1,0 +1,62 @@
+---
+interface Props {
+  title: string
+  description: string
+  price: string
+  volume: string
+  load: string
+}
+
+const { title, description, price, volume, load } = Astro.props
+---
+
+<article class="card card-pad vehicle-card">
+  <div class="vehicle-visual" aria-hidden="true"></div>
+  <div class="stack">
+    <h3>{title}</h3>
+    <p>{description}</p>
+    <dl>
+      <div><dt>Объём</dt><dd>{volume}</dd></div>
+      <div><dt>Грузоподъёмность</dt><dd>{load}</dd></div>
+    </dl>
+    <strong>{price}</strong>
+  </div>
+</article>
+
+<style>
+  .vehicle-card {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .vehicle-visual {
+    height: 11rem;
+    border-radius: 1rem;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(45, 212, 255, 0.35), transparent 30%),
+      linear-gradient(135deg, var(--color-brand-50), var(--color-neutral-100));
+  }
+
+  dl {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--color-neutral-600);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--color-neutral-900);
+    font-weight: 700;
+  }
+
+  strong {
+    color: var(--color-brand-700);
+    font-size: 1.25rem;
+  }
+</style>

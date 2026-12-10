@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import ServiceCard from '../../components/cards/ServiceCard.astro'
+import { services } from '../../data/services'
+import { breadcrumbSchema } from '../../data/seo'
+import { staticPageSeo } from '../../data/static-page-seo'
+
+const breadcrumbs = [
+  { label: 'Главная', href: '/' },
+  { label: 'Услуги', href: '/uslugi/' },
+]
+---
+
+<BaseLayout
+  title={staticPageSeo.servicesHub.title}
+  description={staticPageSeo.servicesHub.description}
+  pathname={staticPageSeo.servicesHub.pathname}
+  schema={[breadcrumbSchema(breadcrumbs)]}
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <span class="eyebrow">Коммерческие страницы</span>
+        <h1>Услуги NSK Pereezd</h1>
+        <p class="lead">
+          Это основной коммерческий слой сайта. Каждая страница услуги получает собственный
+          контент, metadata, FAQ и связи с локальными страницами по районам.
+        </p>
+      </div>
+      <div class="grid-3">
+        {services.map((service) => (
+          <ServiceCard
+            title={service.shortName}
+            href={`/uslugi/${service.slug}/`}
+            teaser={service.teaser}
+            icon={service.icon}
+            features={service.heroHighlights.slice(0, 3)}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { staticPageSeo } from '../../data/static-page-seo'
+---
+
+<BaseLayout
+  title={staticPageSeo.privacyPolicy.title}
+  description={staticPageSeo.privacyPolicy.description}
+  pathname={staticPageSeo.privacyPolicy.pathname}
+>
+  <section class="section">
+    <div class="container">
+      <article class="card card-pad stack">
+        <h1>Политика конфиденциальности</h1>
+        <p>
+          Мы используем контактные данные только для связи по заявке, расчёта стоимости услуги и
+          сопровождения заказа. Данные не передаются третьим лицам вне случаев, предусмотренных законом.
+        </p>
+        <p>
+          Связаться по вопросам обработки персональных данных можно по адресу
+          <a href="mailto:info@nskpereezd.ru"> info@nskpereezd.ru</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

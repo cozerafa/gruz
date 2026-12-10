@@ -1,0 +1,104 @@
+---
+import BaseLayout from './BaseLayout.astro'
+import Breadcrumbs from '../components/seo/Breadcrumbs.astro'
+import SectionHeader from '../components/common/SectionHeader.astro'
+import HeroSection from '../components/sections/HeroSection.astro'
+import FaqList from '../components/sections/FaqList.astro'
+import ContactOptions from '../components/forms/ContactOptions.astro'
+import PriceCalculator from '../components/islands/PriceCalculator.astro'
+import ServiceCard from '../components/cards/ServiceCard.astro'
+import type { District } from '../data/districts'
+import type { ServicePageData } from '../data/services'
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../data/seo'
+
+interface Props {
+  district: District
+  services: ServicePageData[]
+}
+
+const { district, services } = Astro.props
+
+const breadcrumbs = [
+  { label: 'Главная', href: '/' },
+  { label: 'Районы', href: '/rajony/' },
+  { label: district.name, href: `/rajony/${district.slug}/` },
+]
+
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  faqSchema(district.faq),
+  serviceSchema(`Переезды в ${district.name}`, district.intro, district.name),
+]
+---
+
+<BaseLayout
+  title={district.metaTitle}
+  description={district.metaDescription}
+  pathname={`/rajony/${district.slug}/`}
+  schema={schema}
+>
+  <HeroSection
+    eyebrow="Работаем по Новосибирску"
+    title={`Переезды и грузчики: ${district.name}`}
+    description={district.intro}
+    chips={['Подача машины по району', 'Удобный расчёт под адрес', 'Связь с основными услугами']}
+  />
+
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+      <SectionHeader title={`Что важно для ${district.name}`} centered />
+      <div class="grid-3">
+        {district.localNotes.map((note) => (
+          <article class="card card-pad stack">
+            <h3>Локальный сценарий</h3>
+            <p>{note}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted">
+    <div class="container">
+      <SectionHeader title="Подходящие услуги" description="Выберите формат работы под квартиру, офис, срочный выезд или почасовых грузчиков." centered />
+      <div class="grid-3">
+        {services.map((service) => (
+          <ServiceCard
+            title={service.shortName}
+            href={`/uslugi/${service.slug}/`}
+            teaser={service.teaser}
+            icon={service.icon}
+            features={service.heroHighlights.slice(0, 3)}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid-2 calculator-grid">
+      <PriceCalculator defaultService={`переезд в ${district.name}`} />
+      <ContactOptions />
+    </div>
+  </section>
+
+  <section class="section section-muted">
+    <div class="container">
+      <SectionHeader title={`FAQ: ${district.name}`} centered />
+      <FaqList items={district.faq} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .calculator-grid {
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .calculator-grid {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+  }
+</style>

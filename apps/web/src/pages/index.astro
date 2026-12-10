@@ -1,0 +1,278 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import HeroSection from '../components/sections/HeroSection.astro'
+import StatsSection from '../components/sections/StatsSection.astro'
+import SectionHeader from '../components/common/SectionHeader.astro'
+import InfoBadge from '../components/cards/InfoBadge.astro'
+import ServiceCard from '../components/cards/ServiceCard.astro'
+import VehicleCard from '../components/cards/VehicleCard.astro'
+import PackageCard from '../components/cards/PackageCard.astro'
+import PriceTable from '../components/cards/PriceTable.astro'
+import CaseCard from '../components/cards/CaseCard.astro'
+import ReviewCard from '../components/cards/ReviewCard.astro'
+import FaqList from '../components/sections/FaqList.astro'
+import ContactOptions from '../components/forms/ContactOptions.astro'
+import PriceCalculator from '../components/islands/PriceCalculator.astro'
+import { services } from '../data/services'
+import { homePriceGroups } from '../data/prices'
+import { reviews } from '../data/reviews'
+import { homeFaqs } from '../data/faqs'
+import { faqSchema } from '../data/seo'
+import { staticPageSeo } from '../data/static-page-seo'
+
+const usps = [
+  'Быстрый выезд от 30 минут',
+  'Фиксированный часовой тариф',
+  'Опытные грузчики и аккуратная логистика',
+  'Упаковка, сборка мебели и документы для юрлиц',
+  'Гибкий подбор машины под объём переезда',
+  'Работаем по Новосибирску и области',
+]
+
+const vehicles = [
+  {
+    title: 'Газель 1.5т',
+    description: 'Для студий, 1-комнатных квартир и коротких маршрутов',
+    price: 'от 800 ₽/час',
+    volume: 'до 9 м³',
+    load: 'до 1500 кг',
+  },
+  {
+    title: 'Газель 3т',
+    description: 'Для семейных квартир, офисов и смешанных переездов',
+    price: 'от 1 000 ₽/час',
+    volume: 'до 16 м³',
+    load: 'до 3000 кг',
+  },
+  {
+    title: 'Газель 5т',
+    description: 'Для крупных квартир, офисов и перевозки крупной мебели',
+    price: 'от 1 200 ₽/час',
+    volume: 'до 25 м³',
+    load: 'до 5000 кг',
+  },
+]
+
+const packages = [
+  {
+    name: 'Квартирный Лайт',
+    description: 'Для студии или 1-комнатной квартиры',
+    price: '2 200 ₽',
+    note: 'Минимальный заказ 3 часа',
+    features: ['2 грузчика', 'Газель 1.5т', 'Погрузка и разгрузка', 'Базовая упаковка'],
+  },
+  {
+    name: 'Офис PRO',
+    description: 'Для офиса до 50 м²',
+    price: '5 400 ₽',
+    note: 'Работа в выходные по согласованию',
+    popular: true,
+    features: ['4-5 грузчиков', '2 машины', 'Упаковка техники', 'Документы для бухгалтерии'],
+  },
+  {
+    name: 'Грузчики + Газель',
+    description: 'Универсальный почасовой сценарий',
+    price: '2 800 ₽',
+    features: ['2 грузчика', 'Газель по объёму', 'Разборка мебели', 'Гибкое расписание'],
+  },
+]
+
+const cases = [
+  {
+    title: 'Переезд 3-комнатной квартиры',
+    challenge: 'Семья переезжала из дома без лифта, было много мебели и хрупких вещей.',
+    solution: 'Собрали бригаду из 4 человек, подготовили упаковку и отдельный сценарий для пианино.',
+    team: '4 грузчика',
+    vehicle: 'Газель 3т',
+    duration: '6 часов',
+    cost: '8 400 ₽',
+  },
+  {
+    title: 'Офисный переезд компании',
+    challenge: 'Переезд офиса IT-команды с техникой, архивами и мебелью в выходной день.',
+    solution: 'Сформировали график по зонам, упаковали оборудование и подготовили новый офис к запуску в понедельник.',
+    team: '5 грузчиков',
+    vehicle: '2 машины',
+    duration: '8 часов',
+    cost: '18 000 ₽',
+  },
+  {
+    title: 'Выезд на дачный маршрут',
+    challenge: 'Нужно было вывезти мебель, коробки и садовый инвентарь в городскую квартиру.',
+    solution: 'Сделали комбинированный маршрут с 2 грузчиками и компактной Газелью, уложились в один рабочий день.',
+    team: '2 грузчика',
+    vehicle: 'Газель 1.5т',
+    duration: '4 часа',
+    cost: '4 320 ₽',
+  },
+]
+
+const featuredServices = services.map((service) => ({
+  title: service.shortName,
+  href: `/uslugi/${service.slug}/`,
+  teaser: service.teaser,
+  icon: service.icon,
+  features: service.heroHighlights.slice(0, 3),
+}))
+---
+
+<BaseLayout
+  title={staticPageSeo.home.title}
+  description={staticPageSeo.home.description}
+  pathname={staticPageSeo.home.pathname}
+  schema={[faqSchema(homeFaqs)]}
+>
+  <HeroSection
+    eyebrow="Переезды и грузчики"
+    title="Надёжные переезды и грузчики в Новосибирске"
+    description="Квартирные и офисные переезды, Газели, почасовые грузчики, упаковка и вывоз мебели. Подбираем сценарий под квартиру, офис, сроки и объём вещей."
+    chips={['Работаем ежедневно', 'Честный расчёт', 'Аккуратная логистика']}
+    primaryHref="#calculator"
+    secondaryHref="/uslugi/"
+    secondaryLabel="Смотреть услуги"
+  />
+
+  <StatsSection />
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader title="Почему нам доверяют переезды" centered />
+      <div class="grid-3">
+        {usps.map((item) => (
+          <InfoBadge title={item} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted" id="services">
+    <div class="container">
+      <SectionHeader
+        title="Основные услуги"
+        description="От полного переезда под ключ до отдельных задач: машина, грузчики, упаковка и спецработы."
+        centered
+      />
+      <div class="grid-3">
+        {featuredServices.map((service) => (
+          <ServiceCard {...service} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="fleet">
+    <div class="container">
+      <SectionHeader title="Автопарк" description="Подбираем машину под объём, а не тащим в каждую задачу один и тот же сценарий." centered />
+      <div class="grid-3">
+        {vehicles.map((vehicle) => (
+          <VehicleCard {...vehicle} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted" id="prices">
+    <div class="container">
+      <SectionHeader title="Готовые пакеты" description="Пакеты нужны как ориентир, а финальный расчёт всё равно подтверждается по фактическому объёму." centered />
+      <div class="grid-3">
+        {packages.map((item) => (
+          <PackageCard {...item} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader title="Детальный прайс" centered />
+      <div class="grid-2">
+        {homePriceGroups.map((group) => (
+          <PriceTable group={group} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted" id="cases">
+    <div class="container">
+      <SectionHeader title="Примеры работ" description="Несколько типовых кейсов помогают понять состав бригады, технику и диапазон стоимости." centered />
+      <div class="grid-3">
+        {cases.map((item) => (
+          <CaseCard {...item} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="calculator">
+    <div class="container home-calculator">
+      <PriceCalculator defaultService="переезд" />
+      <ContactOptions />
+    </div>
+  </section>
+
+  <section class="section section-muted" id="reviews">
+    <div class="container">
+      <SectionHeader title="Отзывы клиентов" centered />
+      <div class="grid-3">
+        {reviews.map((review) => (
+          <ReviewCard {...review} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container">
+      <SectionHeader title="Частые вопросы" centered />
+      <FaqList items={homeFaqs} />
+    </div>
+  </section>
+
+  <section class="section section-muted" id="about">
+    <div class="container about-grid">
+      <article class="card card-pad stack">
+        <h2>О компании</h2>
+        <p>
+          NSK Pereezd помогает с квартирными и офисными переездами, подачей Газели, упаковкой и
+          дополнительными работами по Новосибирску и области.
+        </p>
+        <p>
+          Мы подбираем состав бригады, технику и порядок работ под реальный объём, этажность и
+          график клиента, а не по формальному шаблону.
+        </p>
+      </article>
+
+      <article class="card card-pad stack">
+        <h2>Как мы работаем</h2>
+        <p>
+          Можно заказать как полный переезд под ключ, так и отдельные задачи: машину, грузчиков,
+          упаковку, сборку мебели или вывоз старых вещей.
+        </p>
+        <div class="cluster">
+          <a class="button button-primary" href="/uslugi/">Подобрать услугу</a>
+          <a class="button button-secondary" href="/rajony/">Проверить район</a>
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-calculator,
+  .about-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .home-calculator {
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: start;
+    }
+
+    .about-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

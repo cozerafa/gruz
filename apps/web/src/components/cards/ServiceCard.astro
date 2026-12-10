@@ -1,0 +1,78 @@
+---
+interface Props {
+  title: string
+  href: string
+  teaser: string
+  icon: string
+  features?: string[]
+}
+
+const { title, href, teaser, icon, features = [] } = Astro.props
+---
+
+<a class="card card-pad service-card" href={href}>
+  <div class="service-title">
+    <span class="emoji" aria-hidden="true">{icon}</span>
+    <div>
+      <h3>{title}</h3>
+      <p>{teaser}</p>
+    </div>
+  </div>
+  {features.length > 0 && (
+    <ul class="service-features">
+      {features.map((feature) => (
+        <li>{feature}</li>
+      ))}
+    </ul>
+  )}
+</a>
+
+<style>
+  .service-card {
+    display: grid;
+    gap: 1rem;
+    min-height: 100%;
+    transition:
+      border-color 0.18s ease,
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .service-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-brand-300);
+    box-shadow: var(--shadow-medium);
+  }
+
+  .service-title {
+    display: flex;
+    gap: 0.875rem;
+  }
+
+  .emoji {
+    font-size: 1.45rem;
+  }
+
+  .service-features {
+    display: grid;
+    gap: 0.5rem;
+    color: var(--color-neutral-600);
+    font-size: 0.96rem;
+  }
+
+  .service-features li {
+    position: relative;
+    padding-left: 1rem;
+  }
+
+  .service-features li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.58rem;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: var(--color-brand-500);
+  }
+</style>

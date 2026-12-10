@@ -1,0 +1,50 @@
+---
+interface Props {
+  name: string
+  location: string
+  rating: number
+  text: string
+  date: string
+}
+
+const { name, location, rating, text, date } = Astro.props
+---
+
+<article class="card card-pad review-card">
+  <div class="review-meta">
+    <div>
+      <h3>{name}</h3>
+      <p class="text-small">{location}</p>
+    </div>
+    <span class="rating" aria-label={`Рейтинг ${rating} из 5`}>
+      {'★'.repeat(rating)}{'☆'.repeat(5 - rating)}
+    </span>
+  </div>
+  <p>{text}</p>
+  <small>{date}</small>
+</article>
+
+<style>
+  .review-card {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .review-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .rating {
+    color: var(--color-warning);
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  small {
+    color: var(--color-neutral-500);
+  }
+</style>

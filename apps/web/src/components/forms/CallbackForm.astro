@@ -1,0 +1,213 @@
+---
+import { HONEYPOT_FIELD_NAME } from '../../lib/leads/types'
+
+interface Props {
+  blockId?: string
+}
+
+const { blockId = 'callback-contact' } = Astro.props
+---
+
+<form class="callback-form divider-top" data-callback-form data-block-id={blockId}>
+  <div class="callback-form-head">
+    <h4>Заказать обратный звонок</h4>
+    <p class="text-small">Оставьте номер, и менеджер свяжется с вами в ближайшее время.</p>
+  </div>
+
+  <label>
+    <span>ФИО</span>
+    <input
+      name="full_name"
+      type="text"
+      autocomplete="name"
+      placeholder="Как к вам обратиться"
+      required
+    />
+  </label>
+
+  <label>
+    <span>Телефон</span>
+    <input
+      name="phone"
+      type="tel"
+      inputmode="tel"
+      autocomplete="tel"
+      placeholder="+7 (___) ___-__-__"
+      required
+    />
+  </label>
+
+  <label>
+    <span>Удобное время звонка</span>
+    <select name="preferred_time">
+      <option value="">Как можно быстрее</option>
+      <option value="morning">Утром</option>
+      <option value="day">Днём</option>
+      <option value="after_18_00">После 18:00</option>
+    </select>
+  </label>
+
+  <label>
+    <span>Комментарий</span>
+    <textarea
+      name="comment"
+      rows="3"
+      placeholder="Кратко опишите вопрос или оставьте детали для менеджера."
+    />
+  </label>
+
+  <div class="visually-hidden" aria-hidden="true">
+    <label>
+      Ваш сайт
+      <input
+        name={HONEYPOT_FIELD_NAME}
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+      />
+    </label>
+  </div>
+
+  <div class="callback-actions">
+    <button class="button button-primary" type="submit" data-submit>Заказать звонок</button>
+    <p class="text-small callback-status" data-status aria-live="polite"></p>
+  </div>
+</form>
+
+<script>
+  import {
+    HONEYPOT_FIELD_NAME,
+    buildRequestMeta,
+    getLeadUiMessage,
+    persistTrackingParams,
+    submitLead,
+  } from '../../lib/leads/browser'
+  import type { CallbackLeadPayload, PreferredTime } from '../../lib/leads/types'
+
+  const asText = (value: FormDataEntryValue | null) =>
+    typeof value === 'string' ? value.trim() : ''
+
+  const allowedPreferredTime = new Set<PreferredTime>(['morning', 'day', 'after_18_00'])
+
+  const setStatus = (node: HTMLElement | null, message: string, state: string) => {
+    if (!node) return
+
+    node.textContent = message
+    node.dataset.state = state
+  }
+
+  persistTrackingParams()
+
+  document.querySelectorAll<HTMLFormElement>('[data-callback-form]').forEach((form) => {
+    const submitButton = form.querySelector<HTMLButtonElement>('[data-submit]')
+    const statusNode = form.querySelector<HTMLElement>('[data-status]')
+    const blockId = form.dataset.blockId || 'callback-contact'
+
+    if (!submitButton) return
+
+    const defaultSubmitLabel = submitButton.textContent?.trim() || 'Заказать звонок'
+
+    const setSubmitting = (isSubmitting: boolean) => {
+      submitButton.disabled = isSubmitting
+      submitButton.textContent = isSubmitting ? 'Отправляем...' : defaultSubmitLabel
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+
+      if (!form.reportValidity()) return
+
+      setSubmitting(true)
+      setStatus(statusNode, '', 'idle')
+
+      const data = new FormData(form)
+      const preferredTime = asText(data.get('preferred_time'))
+
+      const payload: CallbackLeadPayload = {
+        lead_type: 'callback',
+        full_name: asText(data.get('full_name')),
+        phone: asText(data.get('phone')),
+        comment: asText(data.get('comment')) || null,
+        preferred_time: allowedPreferredTime.has(preferredTime as PreferredTime)
+          ? (preferredTime as PreferredTime)
+          : null,
+        request_meta: buildRequestMeta({
+          formName: 'callback',
+          blockId,
+        }),
+        website: asText(data.get(HONEYPOT_FIELD_NAME)) || null,
+      }
+
+      const response = await submitLead(payload)
+      const state = response.ok ? (response.duplicate ? 'duplicate' : 'success') : 'error'
+
+      setStatus(statusNode, getLeadUiMessage(response), state)
+      setSubmitting(false)
+
+      if (response.ok) {
+        form.reset()
+      }
+    })
+  })
+</script>
+
+<style>
+  .callback-form {
+    padding-top: 1rem;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .callback-form-head {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .callback-form label {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .callback-form span {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .callback-form input,
+  .callback-form select,
+  .callback-form textarea {
+    min-height: 3rem;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: 0.875rem;
+    padding: 0.75rem 0.9rem;
+    background: white;
+  }
+
+  .callback-form textarea {
+    min-height: 6.5rem;
+    resize: vertical;
+  }
+
+  .callback-actions {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .callback-status {
+    min-height: 1.5rem;
+  }
+
+  .callback-status[data-state='success'],
+  .callback-status[data-state='duplicate'] {
+    color: var(--color-brand-700);
+  }
+
+  .callback-status[data-state='error'] {
+    color: #b42318;
+  }
+
+  .callback-form [data-submit][disabled] {
+    opacity: 0.7;
+    cursor: wait;
+  }
+</style>

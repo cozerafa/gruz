@@ -1,0 +1,84 @@
+---
+import Logo from '../common/Logo.astro'
+import { navigation } from '../../data/navigation'
+import { siteConfig } from '../../data/site'
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="stack">
+      <Logo compact />
+      <p>
+        Профессиональные услуги переездов, грузчиков и перевозок по Новосибирску и области.
+      </p>
+    </div>
+
+    <div class="stack">
+      <h4>Контакты</h4>
+      <a href={siteConfig.phoneHref}>{siteConfig.phoneDisplay}</a>
+      <a href={siteConfig.emailHref}>{siteConfig.email}</a>
+      <span>{siteConfig.workingHours}</span>
+      <span>{siteConfig.serviceArea}</span>
+    </div>
+
+    <div class="stack">
+      <h4>Навигация</h4>
+      {navigation.footerQuickLinks.map((link) => (
+        <a href={link.href}>{link.label}</a>
+      ))}
+    </div>
+
+    <div class="stack">
+      <h4>Документы</h4>
+      {navigation.legalLinks.map((link) => (
+        <a href={link.href}>{link.label}</a>
+      ))}
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© {new Date().getFullYear()} {siteConfig.domain}</span>
+    <span>Переезды, грузчики и логистика по Новосибирску и области</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding: 3rem 0 1.5rem;
+    background: var(--color-neutral-950);
+    color: var(--color-neutral-300);
+  }
+
+  .site-footer p,
+  .site-footer a,
+  .site-footer span {
+    color: var(--color-neutral-300);
+  }
+
+  h4 {
+    color: white;
+  }
+
+  .footer-grid,
+  .footer-bottom {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .footer-bottom {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.92rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    }
+
+    .footer-bottom {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import ServiceLayout from '../../layouts/ServiceLayout.astro'
+import { services, serviceMap } from '../../data/services'
+import { districts } from '../../data/districts'
+import { reviews } from '../../data/reviews'
+
+export const prerender = true
+
+export function getStaticPaths() {
+  return services.map((service) => ({
+    params: { service: service.slug },
+    props: { service },
+  }))
+}
+
+const { service } = Astro.props
+
+const relatedServices = service.relatedServiceSlugs.map((slug: string) => serviceMap[slug]).filter(Boolean)
+const relatedDistricts = districts.filter((district) => service.districtSlugs.includes(district.slug))
+const relatedReviews = reviews.filter((review) =>
+  review.serviceSlugs.some((slug) => service.reviewTags.includes(slug)),
+)
+---
+
+<ServiceLayout
+  service={service}
+  relatedServices={relatedServices}
+  districts={relatedDistricts}
+  reviews={relatedReviews.length > 0 ? relatedReviews : reviews.slice(0, 3)}
+/>

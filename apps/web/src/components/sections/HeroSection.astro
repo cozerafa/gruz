@@ -1,0 +1,92 @@
+---
+interface Props {
+  eyebrow: string
+  title: string
+  description: string
+  chips?: string[]
+  primaryHref?: string
+  primaryLabel?: string
+  secondaryHref?: string
+  secondaryLabel?: string
+}
+
+const {
+  eyebrow,
+  title,
+  description,
+  chips = [],
+  primaryHref = '#calculator',
+  primaryLabel = 'Рассчитать стоимость',
+  secondaryHref = 'tel:+79833018221',
+  secondaryLabel = 'Позвонить',
+} = Astro.props
+---
+
+<section class="hero section">
+  <div class="container hero-grid">
+    <div class="stack hero-copy">
+      <span class="eyebrow">{eyebrow}</span>
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      {chips.length > 0 && (
+        <div class="chip-list">
+          {chips.map((chip) => (
+            <span class="chip">{chip}</span>
+          ))}
+        </div>
+      )}
+      <div class="cluster">
+        <a class="button button-primary" href={primaryHref}>{primaryLabel}</a>
+        <a class="button button-secondary" href={secondaryHref}>{secondaryLabel}</a>
+      </div>
+    </div>
+    <div class="hero-panel card">
+      <div class="hero-visual"></div>
+      <div class="hero-panel-copy">
+        <strong>Аккуратная логистика и понятные тарифы</strong>
+        <p>Подбираем бригаду, транспорт и набор работ под реальный объём, адреса и сроки переезда.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    background:
+      radial-gradient(circle at top right, rgba(45, 212, 255, 0.22), transparent 28%),
+      radial-gradient(circle at left center, rgba(59, 118, 255, 0.12), transparent 28%);
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .hero-copy {
+    gap: 1.25rem;
+  }
+
+  .hero-panel {
+    overflow: hidden;
+  }
+
+  .hero-visual {
+    min-height: 18rem;
+    background:
+      linear-gradient(145deg, rgba(59, 118, 255, 0.24), rgba(45, 212, 255, 0.06)),
+      linear-gradient(90deg, var(--color-neutral-50), white);
+  }
+
+  .hero-panel-copy {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+</style>

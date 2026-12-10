@@ -1,0 +1,19 @@
+---
+import SeoLandingLayout from '../../layouts/SeoLandingLayout.astro'
+import { districts } from '../../data/districts'
+import { serviceMap } from '../../data/services'
+
+export const prerender = true
+
+export function getStaticPaths() {
+  return districts.map((district) => ({
+    params: { district: district.slug },
+    props: { district },
+  }))
+}
+
+const { district } = Astro.props
+const relatedServices = district.serviceSlugs.map((slug: string) => serviceMap[slug]).filter(Boolean)
+---
+
+<SeoLandingLayout district={district} services={relatedServices} />

@@ -1,0 +1,232 @@
+---
+import BaseLayout from './BaseLayout.astro'
+import Breadcrumbs from '../components/seo/Breadcrumbs.astro'
+import SectionHeader from '../components/common/SectionHeader.astro'
+import HeroSection from '../components/sections/HeroSection.astro'
+import FaqList from '../components/sections/FaqList.astro'
+import ContactOptions from '../components/forms/ContactOptions.astro'
+import PriceCalculator from '../components/islands/PriceCalculator.astro'
+import PackageCard from '../components/cards/PackageCard.astro'
+import PriceTable from '../components/cards/PriceTable.astro'
+import ReviewCard from '../components/cards/ReviewCard.astro'
+import CaseCard from '../components/cards/CaseCard.astro'
+import ServiceCard from '../components/cards/ServiceCard.astro'
+import type { BreadcrumbItemData } from '../data/seo'
+import type { Review } from '../data/reviews'
+import type { District } from '../data/districts'
+import type { ServicePageData } from '../data/services'
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../data/seo'
+
+interface Props {
+  service: ServicePageData
+  reviews: Review[]
+  relatedServices: ServicePageData[]
+  districts: District[]
+}
+
+const { service, reviews, relatedServices, districts } = Astro.props
+
+const breadcrumbs: BreadcrumbItemData[] = [
+  { label: 'Главная', href: '/' },
+  { label: 'Услуги', href: '/uslugi/' },
+  { label: service.shortName, href: `/uslugi/${service.slug}/` },
+]
+
+const schema = [
+  breadcrumbSchema(breadcrumbs),
+  faqSchema(service.faq),
+  serviceSchema(service.name, service.heroDescription),
+]
+---
+
+<BaseLayout
+  title={service.metaTitle}
+  description={service.metaDescription}
+  pathname={`/uslugi/${service.slug}/`}
+  schema={schema}
+>
+  <HeroSection
+    eyebrow={service.badge}
+    title={service.heroTitle}
+    description={service.heroDescription}
+    chips={[service.priceFrom, ...service.heroHighlights]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <Breadcrumbs items={breadcrumbs} />
+      <div class="section-heading">
+        <h2>{service.includedTitle}</h2>
+        <p>{service.teaser}</p>
+      </div>
+      <div class="grid-3">
+        {service.included.map((item) => (
+          <article class="card card-pad stack">
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted">
+    <div class="container">
+      <SectionHeader title={service.whyUsTitle} centered />
+      <div class="grid-2">
+        {service.whyUs.map((item) => (
+          <article class="card card-pad stack">
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {service.packages && service.packages.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <SectionHeader title="Готовые пакеты" description="Можно взять базовый сценарий и адаптировать его под адрес, этажность и объём." centered />
+        <div class="grid-3">
+          {service.packages.map((item) => (
+            <PackageCard {...item} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {service.process && service.process.length > 0 && (
+    <section class="section section-muted">
+      <div class="container">
+        <SectionHeader title="Как проходит работа" centered />
+        <div class="grid-3">
+          {service.process.map((step, index) => (
+            <article class="card card-pad stack">
+              <strong>{index + 1}</strong>
+              <p>{step}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="prices">
+    <div class="container">
+      <SectionHeader title="Ориентиры по цене" description="Финальная стоимость зависит от адресов, объёма и дополнительных работ." centered />
+      <div class="grid-2">
+        {service.priceGroups.map((group) => (
+          <PriceTable group={group} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {service.caseStudies && service.caseStudies.length > 0 && (
+    <section class="section section-muted">
+      <div class="container">
+        <SectionHeader title="Примеры работ" centered />
+        <div class="grid-3">
+          {service.caseStudies.map((item) => (
+            <CaseCard {...item} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="calculator">
+    <div class="container grid-2 calculator-grid">
+      <PriceCalculator defaultService={service.shortName} />
+      <ContactOptions />
+    </div>
+  </section>
+
+  <section class="section section-muted" id="reviews">
+    <div class="container">
+      <SectionHeader title={`Отзывы: ${service.shortName.toLowerCase()}`} centered />
+      <div class="grid-3">
+        {reviews.map((review) => (
+          <ReviewCard {...review} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader title="Частые вопросы" centered />
+      <FaqList items={service.faq} />
+    </div>
+  </section>
+
+  <section class="section section-muted">
+    <div class="container">
+      <SectionHeader title="Работаем по районам" description="Можно заранее посмотреть особенности переезда в нужной части Новосибирска и выбрать удобный сценарий." centered />
+      <div class="chip-list">
+        {districts.map((district) => (
+          <a class="chip" href={`/rajony/${district.slug}/`}>{district.name}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeader title="Смежные услуги" centered />
+      <div class="grid-3">
+        {relatedServices.map((item) => (
+          <ServiceCard
+            title={item.shortName}
+            href={`/uslugi/${item.slug}/`}
+            teaser={item.teaser}
+            icon={item.icon}
+            features={item.heroHighlights.slice(0, 3)}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-muted">
+    <div class="container cta-block card card-pad">
+      <div class="stack">
+        <h2>{service.ctaTitle}</h2>
+        <p>{service.ctaText}</p>
+      </div>
+      <div class="cluster">
+        <a class="button button-primary" href="#calculator">Открыть калькулятор</a>
+        <a class="button button-secondary" href="tel:+79833018221">Позвонить</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  strong {
+    color: var(--color-brand-700);
+    font-size: 1.4rem;
+  }
+
+  .calculator-grid {
+    align-items: start;
+  }
+
+  .cta-block {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .calculator-grid {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+
+    .cta-block {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+import type { FaqItem } from '../../data/faqs'
+
+interface Props {
+  items: FaqItem[]
+}
+
+const { items } = Astro.props
+---
+
+<div class="stack">
+  {items.map((item) => (
+    <details class="card card-pad faq-item">
+      <summary>{item.question}</summary>
+      <p>{item.answer}</p>
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq-item summary {
+    font-weight: 700;
+  }
+
+  .faq-item p {
+    margin-top: 1rem;
+  }
+</style>

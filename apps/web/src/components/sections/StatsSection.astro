@@ -1,0 +1,33 @@
+---
+const stats = [
+  { value: '2000+', label: 'Квартирных переездов' },
+  { value: '300+', label: 'Офисных переездов' },
+  { value: '6 лет', label: 'Опыт на рынке' },
+  { value: '96%', label: 'Довольных клиентов' },
+]
+---
+
+<section class="section section-muted">
+  <div class="container grid-4">
+    {stats.map((item) => (
+      <article class="card card-pad stat-card">
+        <strong>{item.value}</strong>
+        <p>{item.label}</p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .stat-card {
+    text-align: center;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--color-brand-700);
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+</style>

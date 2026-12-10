@@ -1,0 +1,425 @@
+---
+import { siteConfig } from '../../data/site'
+import { HONEYPOT_FIELD_NAME } from '../../lib/leads/types'
+
+interface Props {
+  id?: string
+  defaultService?: string
+}
+
+const { id = 'calculator', defaultService = 'Переезд' } = Astro.props
+const formId = `${id}-form`
+const defaultWhatsappMessage = `Здравствуйте! Хочу рассчитать ${defaultService.toLowerCase()}. Подскажите точную стоимость и ближайшее окно.`
+const defaultWhatsappHref = `${siteConfig.whatsapp}?text=${encodeURIComponent(defaultWhatsappMessage)}`
+---
+
+<section
+  id={id}
+  class="card card-pad calculator"
+  data-calculator
+  data-service={defaultService}
+  data-block-id={id}
+>
+  <div class="calculator-head">
+    <div>
+      <h3>Калькулятор стоимости</h3>
+      <p>Оценка собирается из состава бригады, транспорта, этажности и дополнительных работ.</p>
+    </div>
+    <strong data-total>4 000 ₽</strong>
+  </div>
+
+  <form class="calculator-form" id={formId}>
+    <label>
+      <span>Количество грузчиков</span>
+      <select name="workers">
+        <option value="1">1 грузчик</option>
+        <option value="2" selected>2 грузчика</option>
+        <option value="3">3 грузчика</option>
+        <option value="4">4 грузчика</option>
+      </select>
+    </label>
+    <label>
+      <span>Тип транспорта</span>
+      <select name="vehicle">
+        <option value="none">Без транспорта</option>
+        <option value="gazel-1.5" selected>Газель 1.5т</option>
+        <option value="gazel-3">Газель 3т</option>
+        <option value="gazel-5">Газель 5т</option>
+      </select>
+    </label>
+    <label>
+      <span>Количество часов</span>
+      <select name="hours">
+        <option value="2">2 часа</option>
+        <option value="3" selected>3 часа</option>
+        <option value="4">4 часа</option>
+        <option value="5">5 часов</option>
+        <option value="6">6 часов</option>
+      </select>
+    </label>
+    <label>
+      <span>Этаж</span>
+      <input name="floor" type="number" value="1" min="1" max="30" />
+    </label>
+    <label>
+      <span>Есть ли лифт</span>
+      <select name="elevator">
+        <option value="yes" selected>Да</option>
+        <option value="no">Нет</option>
+      </select>
+    </label>
+    <label>
+      <span>Расстояние, км</span>
+      <input name="distance" type="number" value="10" min="1" max="120" />
+    </label>
+    <label>
+      <span>Упаковка вещей</span>
+      <select name="packing">
+        <option value="no" selected>Не нужна</option>
+        <option value="yes">Нужна</option>
+      </select>
+    </label>
+    <label>
+      <span>Сборка мебели</span>
+      <select name="assembly">
+        <option value="no" selected>Не нужна</option>
+        <option value="yes">Нужна</option>
+      </select>
+    </label>
+    <label class="full">
+      <span>Тяжёлые предметы</span>
+      <select name="heavy">
+        <option value="no" selected>Нет</option>
+        <option value="yes">Да, есть</option>
+      </select>
+    </label>
+    <label>
+      <span>ФИО</span>
+      <input
+        name="full_name"
+        type="text"
+        autocomplete="name"
+        placeholder="Как к вам обратиться"
+        required
+      />
+    </label>
+    <label>
+      <span>Телефон</span>
+      <input
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="+7 (___) ___-__-__"
+        required
+      />
+    </label>
+    <label class="full">
+      <span>Адрес или маршрут</span>
+      <input
+        name="address"
+        type="text"
+        autocomplete="street-address"
+        placeholder="Откуда и куда перевозить"
+        required
+      />
+    </label>
+    <label class="full">
+      <span>Комментарий</span>
+      <textarea
+        name="comment"
+        rows="3"
+        placeholder="Дополнительные детали: подъезд, парковка, крупные вещи, удобное время."
+      />
+    </label>
+    <div class="visually-hidden" aria-hidden="true">
+      <label>
+        Ваш сайт
+        <input
+          name={HONEYPOT_FIELD_NAME}
+          type="text"
+          tabindex="-1"
+          autocomplete="off"
+        />
+      </label>
+    </div>
+  </form>
+
+  <div class="calculator-actions">
+    <p class="text-small text-muted">
+      Это предварительная оценка. Для точного расчёта отправьте заявку менеджеру или свяжитесь с
+      нами напрямую.
+    </p>
+    <div class="cluster">
+      <button class="button button-primary" type="submit" form={formId} data-submit>
+        Отправить расчёт
+      </button>
+      <a class="button button-secondary" data-whatsapp href={defaultWhatsappHref} target="_blank" rel="noreferrer">
+        Написать в WhatsApp
+      </a>
+      <a class="button button-ghost" href={siteConfig.phoneHref}>Позвонить</a>
+    </div>
+    <p class="text-small calculator-status" data-status aria-live="polite"></p>
+  </div>
+</section>
+
+<script>
+  import {
+    HONEYPOT_FIELD_NAME,
+    buildRequestMeta,
+    getLeadUiMessage,
+    persistTrackingParams,
+    submitLead,
+  } from '../../lib/leads/browser'
+  import type { CalculatorLeadPayload, CalculatorPayloadSnapshot } from '../../lib/leads/types'
+
+  const vehicleRates = {
+    none: 0,
+    'gazel-1.5': 800,
+    'gazel-3': 1000,
+    'gazel-5': 1200,
+  }
+
+  const formatCurrency = (value: number) => `${new Intl.NumberFormat('ru-RU').format(value)} ₽`
+  const asText = (value: FormDataEntryValue | null) =>
+    typeof value === 'string' ? value.trim() : ''
+
+  const buildCalculatorPayload = (
+    form: HTMLFormElement,
+    serviceLabel: string,
+  ): CalculatorPayloadSnapshot => {
+    const data = new FormData(form)
+    const workers = Number(data.get('workers') || 2)
+    const hours = Number(data.get('hours') || 3)
+    const vehicle = String(data.get('vehicle') || 'gazel-1.5')
+    const floor = Number(data.get('floor') || 1)
+    const elevator = String(data.get('elevator') || 'yes') === 'yes'
+    const distance = Number(data.get('distance') || 10)
+    const packing = String(data.get('packing') || 'no') === 'yes'
+    const assembly = String(data.get('assembly') || 'no') === 'yes'
+    const heavy = String(data.get('heavy') || 'no') === 'yes'
+
+    let total = workers * 400 * hours + vehicleRates[vehicle as keyof typeof vehicleRates] * hours
+
+    if (!elevator && floor > 1) total += (floor - 1) * 100 * workers
+    if (distance > 10) total += (distance - 10) * 50
+    if (packing) total += 500
+    if (assembly) total += 800
+    if (heavy) total += 1500
+
+    return {
+      service_label: serviceLabel,
+      workers,
+      vehicle,
+      hours,
+      floor,
+      elevator,
+      distance,
+      packing,
+      assembly,
+      heavy,
+      estimated_price: total,
+    }
+  }
+
+  const buildSummaryComment = (
+    payload: CalculatorPayloadSnapshot,
+    customerComment: string,
+  ) => {
+    const summary =
+      `Расчёт по форме: ${payload.service_label}. ` +
+      `Грузчиков: ${payload.workers}, часов: ${payload.hours}, транспорт: ${payload.vehicle}, ` +
+      `этаж: ${payload.floor}, лифт: ${payload.elevator ? 'есть' : 'нет'}, ` +
+      `расстояние: ${payload.distance} км, упаковка: ${payload.packing ? 'да' : 'нет'}, ` +
+      `сборка: ${payload.assembly ? 'да' : 'нет'}, тяжёлые предметы: ${payload.heavy ? 'да' : 'нет'}. ` +
+      `Предварительная оценка: ${formatCurrency(payload.estimated_price)}.`
+
+    return customerComment ? `${summary} Комментарий клиента: ${customerComment}` : summary
+  }
+
+  const buildWhatsappMessage = (
+    payload: CalculatorPayloadSnapshot,
+    address: string,
+    customerComment: string,
+  ) => {
+    const commentPart = customerComment ? ` Комментарий: ${customerComment}.` : ''
+
+    return (
+      `Здравствуйте! Хочу рассчитать ${payload.service_label.toLowerCase()}. ` +
+      `Грузчиков: ${payload.workers}, часов: ${payload.hours}, транспорт: ${payload.vehicle}, ` +
+      `этаж: ${payload.floor}, лифт: ${payload.elevator ? 'есть' : 'нет'}, расстояние: ${payload.distance} км, ` +
+      `упаковка: ${payload.packing ? 'да' : 'нет'}, сборка: ${payload.assembly ? 'да' : 'нет'}, ` +
+      `тяжёлые предметы: ${payload.heavy ? 'да' : 'нет'}, адрес: ${address || 'уточню отдельно'}. ` +
+      `Предварительная оценка: ${formatCurrency(payload.estimated_price)}.${commentPart}`
+    )
+  }
+
+  const setStatus = (node: HTMLElement | null, message: string, state: string) => {
+    if (!node) return
+
+    node.textContent = message
+    node.dataset.state = state
+  }
+
+  persistTrackingParams()
+
+  document.querySelectorAll<HTMLElement>('[data-calculator]').forEach((calculator) => {
+    const form = calculator.querySelector<HTMLFormElement>('.calculator-form')
+    const totalNode = calculator.querySelector<HTMLElement>('[data-total]')
+    const whatsappNode = calculator.querySelector<HTMLAnchorElement>('[data-whatsapp]')
+    const submitButton = calculator.querySelector<HTMLButtonElement>('[data-submit]')
+    const statusNode = calculator.querySelector<HTMLElement>('[data-status]')
+    const service = calculator.dataset.service || 'Переезд'
+    const blockId = calculator.dataset.blockId || 'calculator'
+
+    if (!form || !totalNode || !whatsappNode || !submitButton) return
+
+    const defaultSubmitLabel = submitButton.textContent?.trim() || 'Отправить расчёт'
+
+    const syncEstimateUi = () => {
+      const payload = buildCalculatorPayload(form, service)
+      const formData = new FormData(form)
+      const comment = asText(formData.get('comment'))
+      const address = asText(formData.get('address'))
+
+      totalNode.textContent = formatCurrency(payload.estimated_price)
+      whatsappNode.href = `https://wa.me/79833018221?text=${encodeURIComponent(
+        buildWhatsappMessage(payload, address, comment),
+      )}`
+    }
+
+    const setSubmitting = (isSubmitting: boolean) => {
+      submitButton.disabled = isSubmitting
+      submitButton.textContent = isSubmitting ? 'Отправляем...' : defaultSubmitLabel
+    }
+
+    form.addEventListener('input', syncEstimateUi)
+    form.addEventListener('change', syncEstimateUi)
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault()
+
+      if (!form.reportValidity()) return
+
+      setSubmitting(true)
+      setStatus(statusNode, '', 'idle')
+
+      const calculatorPayload = buildCalculatorPayload(form, service)
+      const data = new FormData(form)
+      const customerComment = asText(data.get('comment'))
+
+      const payload: CalculatorLeadPayload = {
+        lead_type: 'calculator',
+        full_name: asText(data.get('full_name')),
+        phone: asText(data.get('phone')),
+        address: asText(data.get('address')),
+        comment: buildSummaryComment(calculatorPayload, customerComment),
+        calculator_payload: calculatorPayload,
+        request_meta: buildRequestMeta({
+          formName: 'calculator',
+          blockId,
+        }),
+        website: asText(data.get(HONEYPOT_FIELD_NAME)) || null,
+      }
+
+      const response = await submitLead(payload)
+      const state = response.ok ? (response.duplicate ? 'duplicate' : 'success') : 'error'
+
+      setStatus(statusNode, getLeadUiMessage(response), state)
+      setSubmitting(false)
+
+      if (response.ok) {
+        form.reset()
+        syncEstimateUi()
+      }
+    })
+
+    syncEstimateUi()
+  })
+</script>
+
+<style>
+  .calculator {
+    display: grid;
+    gap: 1.5rem;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    box-shadow: var(--shadow-medium);
+  }
+
+  .calculator-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .calculator-head strong {
+    color: var(--color-brand-700);
+    font-size: 2rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .calculator-form {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .calculator-form label {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .calculator-form span {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .calculator-form input,
+  .calculator-form select,
+  .calculator-form textarea {
+    min-height: 3rem;
+    border: 1px solid var(--color-neutral-300);
+    border-radius: 0.875rem;
+    padding: 0.75rem 0.9rem;
+    background: white;
+  }
+
+  .calculator-form textarea {
+    min-height: 7rem;
+    resize: vertical;
+  }
+
+  .calculator-actions {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .calculator-status {
+    min-height: 1.5rem;
+  }
+
+  .calculator-status[data-state='success'],
+  .calculator-status[data-state='duplicate'] {
+    color: var(--color-brand-700);
+  }
+
+  .calculator-status[data-state='error'] {
+    color: #b42318;
+  }
+
+  .calculator [data-submit][disabled] {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  @media (min-width: 768px) {
+    .calculator-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .calculator-form .full {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F8FAFC"/>
+  <rect x="60" y="60" width="1080" height="510" rx="32" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <circle cx="150" cy="140" r="48" fill="#EEF4FF"/>
+  <path d="M120 170h60c30 0 54 24 54 54v0H120v-54Z" fill="#1E5EFF"/>
+  <text x="250" y="180" fill="#0F172A" font-size="64" font-family="Manrope, Arial, sans-serif" font-weight="800">NSK Pereezd</text>
+  <text x="250" y="250" fill="#475569" font-size="34" font-family="Manrope, Arial, sans-serif">Переезды, грузчики и Газели в Новосибирске</text>
+  <rect x="250" y="315" width="235" height="58" rx="29" fill="#F59E0B"/>
+  <text x="285" y="353" fill="#FFFFFF" font-size="28" font-family="Manrope, Arial, sans-serif" font-weight="700">Честные тарифы</text>
+  <rect x="510" y="315" width="255" height="58" rx="29" fill="#EEF4FF"/>
+  <text x="548" y="353" fill="#174BCC" font-size="28" font-family="Manrope, Arial, sans-serif" font-weight="700">HTML-first Astro</text>
+  <text x="250" y="440" fill="#0F172A" font-size="28" font-family="Manrope, Arial, sans-serif">Квартирные и офисные переезды, упаковка, вывоз мебели</text>
+</svg>

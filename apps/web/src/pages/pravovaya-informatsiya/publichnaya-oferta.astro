@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { staticPageSeo } from '../../data/static-page-seo'
+---
+
+<BaseLayout
+  title={staticPageSeo.publicOffer.title}
+  description={staticPageSeo.publicOffer.description}
+  pathname={staticPageSeo.publicOffer.pathname}
+>
+  <section class="section">
+    <div class="container">
+      <article class="card card-pad stack">
+        <h1>Публичная оферта</h1>
+        <p>
+          Условия оказания услуг, состав работ, ориентиры по стоимости и порядок согласования деталей
+          заказа фиксируются до выезда бригады и уточняются по телефону или в переписке.
+        </p>
+        <p>
+          Финальная стоимость зависит от подтверждённого адреса, объёма, этажности, выбранного
+          транспорта и дополнительных работ.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

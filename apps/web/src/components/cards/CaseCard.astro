@@ -1,0 +1,69 @@
+---
+interface Props {
+  title: string
+  challenge: string
+  solution: string
+  team: string
+  vehicle: string
+  duration: string
+  cost: string
+}
+
+const { title, challenge, solution, team, vehicle, duration, cost } = Astro.props
+---
+
+<article class="card card-pad case-card">
+  <div class="case-top" aria-hidden="true"></div>
+  <div class="stack">
+    <h3>{title}</h3>
+    <div class="stack">
+      <div>
+        <strong>Задача</strong>
+        <p>{challenge}</p>
+      </div>
+      <div>
+        <strong>Решение</strong>
+        <p>{solution}</p>
+      </div>
+    </div>
+    <dl>
+      <div><dt>Бригада</dt><dd>{team}</dd></div>
+      <div><dt>Транспорт</dt><dd>{vehicle}</dd></div>
+      <div><dt>Время</dt><dd>{duration}</dd></div>
+      <div><dt>Стоимость</dt><dd>{cost}</dd></div>
+    </dl>
+  </div>
+</article>
+
+<style>
+  .case-card {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .case-top {
+    height: 10rem;
+    border-radius: 1rem;
+    background:
+      linear-gradient(160deg, rgba(59, 118, 255, 0.2), rgba(45, 212, 255, 0.1)),
+      var(--color-neutral-100);
+  }
+
+  dl {
+    display: grid;
+    gap: 0.625rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+  }
+</style>

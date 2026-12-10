@@ -1,0 +1,72 @@
+---
+import type { PriceGroup } from '../../data/prices'
+
+interface Props {
+  group: PriceGroup
+}
+
+const { group } = Astro.props
+---
+
+<article class="card price-table">
+  <div class="price-table-head">
+    <h3>{group.title}</h3>
+  </div>
+  <div class="price-table-rows">
+    {group.rows.map((row) => (
+      <div class="price-row">
+        <div>
+          <strong>{row.service}</strong>
+          {row.note && <p class="text-small">{row.note}</p>}
+        </div>
+        <div class="price-value">
+          <span>{row.price}</span>
+          <small>{row.unit}</small>
+        </div>
+      </div>
+    ))}
+  </div>
+</article>
+
+<style>
+  .price-table {
+    overflow: hidden;
+  }
+
+  .price-table-head {
+    padding: 1.25rem 1.5rem;
+    background: var(--color-brand-50);
+    border-bottom: 1px solid var(--color-neutral-200);
+  }
+
+  .price-table-rows {
+    display: grid;
+  }
+
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-top: 1px solid var(--color-neutral-200);
+  }
+
+  .price-row:first-child {
+    border-top: 0;
+  }
+
+  .price-value {
+    text-align: right;
+  }
+
+  .price-value span {
+    display: block;
+    color: var(--color-brand-700);
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+
+  .price-value small {
+    color: var(--color-neutral-500);
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+import { siteConfig } from '../../data/site'
+import CallbackForm from './CallbackForm.astro'
+---
+
+<aside class="card card-pad contact-options" id="contacts">
+  <h3>Связаться с нами</h3>
+  <p>Для быстрого расчёта удобнее позвонить или отправить параметры переезда в WhatsApp.</p>
+  <div class="stack">
+    <a class="button button-primary" href={siteConfig.phoneHref}>{siteConfig.phoneDisplay}</a>
+    <a class="button button-secondary" href={siteConfig.whatsapp} target="_blank" rel="noreferrer">
+      Написать в WhatsApp
+    </a>
+    <a class="button button-ghost" href={siteConfig.telegram} target="_blank" rel="noreferrer">
+      Написать в Telegram
+    </a>
+  </div>
+  <CallbackForm />
+  <div class="divider-top contact-meta">
+    <p class="text-small">{siteConfig.workingHours}</p>
+    <p class="text-small">{siteConfig.serviceArea}</p>
+    <p class="text-small">{siteConfig.email}</p>
+  </div>
+</aside>
+
+<style>
+  .contact-options {
+    display: grid;
+    gap: 1rem;
+    height: 100%;
+  }
+
+  .contact-meta {
+    padding-top: 1rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+</style>
